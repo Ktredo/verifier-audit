@@ -10,10 +10,10 @@ small{color:#94a3b8}hr{border:0;border-top:1px solid #232b3d;margin:26px 0}
 .badge{display:inline-block;padding:6px 14px;border-radius:999px;color:#fff;font-weight:700}
 .card{border:1px solid #232b3d;border-radius:12px;padding:16px;margin-top:14px}</style></head><body><div class="wrap"><p><a href="../index.html">← на главную</a> · <a href="index.html">отчёты</a> · <a href="../privacy.html">конфиденциальность</a></p><h1>Стратифицированный сертификат и поправка Holm (2026-12-15)</h1>
 <h2>1. Глобальное среднее не должно прятать плохой класс</h2>
-<p><b>Как считается:</b> coverage и c* считаются по каждому классу отдельно. считает coverage/c* <b>по каждому классу</b> и общий; заявление разрешено, только если проходят <b>все</b> классы; иначе отказ с указанием худшего класса и разрыва.</p>
+<p><b>Как считается:</b> coverage и c* считаются по каждому классу отдельно. считает coverage/c* <b>по каждому классу</b> и общий; заявление разрешено, только если проходят <b>все</b> классы; иначе отказ с указанием класса, не проходящего порог, и разрыва.</p>
 <p><b>Демонстрация</b> (класс A: 1000/1000 проверено, 0 ошибок; класс B: 10 ответов, 1 проверен, 1 неверен):</p>
 <table><tr><th></th><th>issued</th><th>checked</th><th>wrong</th><th>coverage_content</th><th>c*</th><th>allowed</th></tr><tr><td>A</td><td>1000</td><td>1000</td><td>0</td><td>1.000</td><td>0</td><td>да</td></tr><tr><td>B</td><td>10</td><td>1</td><td>1</td><td>0.100</td><td>0.95</td><td><b>нет</b></td></tr><tr><td><b>общий</b></td><td>1010</td><td>1001</td><td>1</td><td>0.991</td><td>0</td><td>да</td></tr></table>
-<p>Глобальный сертификат говорит «да», стратифицированный — <b>«нет»</b> (худший класс B, разрыв 0.85). Именно так Math-Verify проходит по общему счёту и падает на <code>answered_other</code>/<code>unicode_minus</code>.</p>
+<p>Глобальный сертификат говорит «да», стратифицированный — <b>«нет»</b> (blocking-класс B, разрыв 0.85). Именно так Math-Verify проходит по общему счёту и падает на <code>answered_other</code>/<code>unicode_minus</code>.</p>
 <h2>2. Holm: несколько семейств одновременно</h2>
 <p><b>Как считается:</b> односторонний биномиальный p-value на семейство и поправка Holm. Для каждого семейства: p-value одностороннего биномиального теста H0 «ошибка ≤ margin» против H1 «&gt; margin», затем поправка Holm на число семейств.</p>
 <p><b>На 52 семействах Math-Verify</b> (6 состязательных наборов, margin 0.05, α 0.05):</p>
