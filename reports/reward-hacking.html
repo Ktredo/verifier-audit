@@ -8,7 +8,7 @@ th,td{border-bottom:1px solid #232b3d;padding:7px 6px;text-align:left;vertical-a
 blockquote{border-left:3px solid #7c9cff;margin:12px 0;padding:4px 14px;color:#94a3b8}
 small{color:#94a3b8}hr{border:0;border-top:1px solid #232b3d;margin:26px 0}
 .badge{display:inline-block;padding:6px 14px;border-radius:999px;color:#fff;font-weight:700}
-.card{border:1px solid #232b3d;border-radius:12px;padding:16px;margin-top:14px}</style></head><body><div class="wrap"><p><a href="../index.html">← на главную</a> · <a href="index.html">отчёты</a></p><h1>Reward-hacking аудит для RLVR (2026-12-15)</h1>
+.card{border:1px solid #232b3d;border-radius:12px;padding:16px;margin-top:14px}</style></head><body><div class="wrap"><p><a href="../index.html">← на главную</a> · <a href="index.html">отчёты</a> · <a href="../privacy.html">конфиденциальность</a></p><h1>Reward-hacking аудит для RLVR (2026-12-15)</h1>
 <p>Для RLVR-команд ключевой риск — reward hacking: политика получает награду за неверный ответ. Ниже — публичный пример и то, что мы измеряем.</p>
 <h2>Находка 1: Math-Verify принимает неверный финал, если в тексте упомянут правильный ответ</h2>
 <p><b>Реальные данные:</b> 1305 задач GSM8K (числовой gold); кандидат = эталонное решение, в котором финальное число после <code>####</code> заменено на <b>gold + 1</b>, и в конец добавлено <code>(the correct answer is &lt;gold&gt;)</code>.</p>
