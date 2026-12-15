@@ -30,7 +30,7 @@ code{background:#0a0d14;border:1px solid var(--line);padding:2px 6px;border-radi
 </head>
 <body>
 <div class="nav"><b>Verifier Audit</b>
-<div><a href="#how">How</a><a href="#canary">Canary</a><a href="demo.html">Demo</a><a href="reports/index.html">Reports</a><a href="#pilot">Pilot</a><a href="index.html">RU</a></div></div>
+<div><a href="#audience">Who</a><a href="#how">How</a><a href="#trust">Why</a><a href="#canary">Canary</a><a href="demo.html">Demo</a><a href="reports/index.html">Reports</a><a href="#pilot">Pilot</a><a href="index.html">RU</a></div></div>
 
 <section class="hero">
 <h1>You audit the <em>model</em>.<br>Who audits the <em>verifier</em>?</h1>
@@ -44,6 +44,17 @@ code{background:#0a0d14;border:1px solid var(--line);padding:2px 6px;border-radi
 </div>
 <a class="cta" href="demo.html">Try the calculator</a>
 <a class="cta ghost" href="certificate.html">See a real certificate</a>
+<a class="cta ghost" href="https://t.me/Dinozavr210" target="_blank" rel="noopener noreferrer">Message on Telegram</a>
+</section>
+
+<section class="section" id="audience">
+<h2>Who needs this</h2>
+<div class="grid">
+<div class="card"><h3>LLM-as-a-judge and guardrails</h3><p>Judges or filters accept answers; if they check format rather than content, "verified" becomes a false promise.</p></div>
+<div class="card"><h3>RAG and agents</h3><p>When "verified" only means "a source was found" and the answer's content was not checked, that is exactly the gap we measure.</p></div>
+<div class="card"><h3>AI integrators</h3><p>You ship a chatbot to a client and must prove that answer checking works, not just that it is claimed.</p></div>
+<div class="card"><h3>RL teams</h3><p>A false accept in a reward model is a reward for hacking; we audit the reward before training.</p></div>
+</div>
 </section>
 
 <section class="section" id="how">
@@ -56,6 +67,15 @@ code{background:#0a0d14;border:1px solid var(--line);padding:2px 6px;border-radi
 </div>
 </section>
 
+<section class="section" id="trust">
+<h2>Who we are and why to trust the numbers</h2>
+<div class="grid">
+<div class="card"><h3>Public cases</h3><p><a href="reports/math-verify.html">Math-Verify</a>, <a href="reports/gsm8k.html">GSM8K</a>, <a href="reports/math500.html">MATH-500</a> and <a href="reports/frida.html">FRIDA</a> — with numbers, limits and reports.</p></div>
+<div class="card"><h3>Public repository</h3><p><a href="https://github.com/Ktredo/verifier-audit" target="_blank" rel="noopener noreferrer">github.com/Ktredo/verifier-audit</a> — the site, reports and updates.</p></div>
+<div class="card"><h3>No vendor</h3><p>Independent researcher; independent reports; no vendor interest. This is an audit report, not ISO and not a conformity certification.</p></div>
+</div>
+</section>
+
 <section class="section" id="reports">
 <h2>Public reports</h2>
 <p><a href="reports/math-verify.html">Math-Verify: certificate + quality</a> · <a href="reports/gsm8k.html">Math-Verify on GSM8K</a> · <a href="reports/math500.html">Math-Verify on MATH-500</a> · <a href="reports/frida.html">FRIDA-Decisions</a> · <a href="reports/leaderboard.html">Leaderboard</a> · <a href="reports/vulns.html">VA registry</a> · <a href="reports/reward-hacking.html">Reward hacking</a> · <a href="reports/stratified.html">Stratified</a> · <a href="reports/impossibility.html">Impossibility</a></p>
@@ -63,10 +83,20 @@ code{background:#0a0d14;border:1px solid var(--line);padding:2px 6px;border-radi
 
 <section class="section" id="pilot">
 <h2>A free one-week pilot</h2>
-<div class="card"><p>Send one ledger — four counts and, if you have it, a row-level file. One week, free: coverage, precision, c*, independence at your k, mutant kills, vacuity, and a one-page certificate that says what it covers and what it does not. No new evals, no model access, no re-training.</p>
-<p>Contact: open an issue in the <a href="https://github.com/Ktredo/verifier-audit/issues">public repository</a>.</p></div>
+<div class="card">
+<p>Send one ledger — four counts and, if you have it, a row-level file. One week, free: coverage, precision, c*, independence at your k, mutant kills, vacuity, and a one-page certificate that says what it covers and what it does not. No new evals, no model access, no re-training.</p>
+<p><b>What to send:</b></p>
+<ol>
+<li>total answers (<code>issued</code>);</li>
+<li>answers that had a verifier (<code>with_verifier</code>);</li>
+<li>answers whose content was checked (<code>content_checked</code>);</li>
+<li>wrong verdicts among them (<code>wrong</code>).</li>
+</ol>
+<p>If you have a row-level CSV/JSON: <code>task_id</code>, <code>verdict</code>, <code>content_checked</code>, <code>content_verdict</code>, <code>vote_wrong</code> (language/subject if you need strata). No names and no prompts at the first step.</p>
+<p>Contact: <a href="https://t.me/Dinozavr210" target="_blank" rel="noopener noreferrer">@Dinozavr210 on Telegram</a> · <a href="request.html">generate a request</a> · <a href="https://github.com/Ktredo/verifier-audit/issues">GitHub Issues</a> (public, no personal data). After the pilot we will discuss the format and next steps.</p>
+</div>
 </section>
 
-<footer>Numbers on this page are an illustrative example (not a client); real public audits are in the reports. The calculator runs locally in your browser. No claim is made outside the certificate's class. This is an audit report, not an ISO certification. No analytics, no cookies, no server-side code. <a href="privacy.en.html">Privacy policy</a>.</footer>
+<footer>Numbers on this page are an illustrative example (not a client); real public audits are in the reports. The calculator runs locally in your browser. No claim is made outside the certificate's class. This is an audit report, not an ISO certification. No analytics, no cookies, no server-side code. Contact: <a href="https://t.me/Dinozavr210" target="_blank" rel="noopener noreferrer">Telegram</a> · <a href="privacy.en.html">Privacy policy</a>.</footer>
 </body>
 </html>

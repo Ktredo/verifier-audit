@@ -30,7 +30,7 @@ code{background:#0a0d14;border:1px solid var(--line);padding:2px 6px;border-radi
 </head>
 <body>
 <div class="nav"><b>Verifier Audit</b>
-<div><a href="#how">Как</a><a href="#canary">Канарее</a><a href="demo.html">Демо</a><a href="reports/index.html">Отчёты</a><a href="#pilot">Пилот</a><a href="index.en.html">EN</a></div></div>
+<div><a href="#audience">Кому</a><a href="#how">Как</a><a href="#trust">Почему</a><a href="#canary">Канарее</a><a href="demo.html">Демо</a><a href="reports/index.html">Отчёты</a><a href="#pilot">Пилот</a><a href="index.en.html">EN</a></div></div>
 
 <section class="hero">
 <h1>Вы аудируете <em>модель</em>.<br>А кто аудирует <em>верификатор</em>?</h1>
@@ -44,6 +44,17 @@ code{background:#0a0d14;border:1px solid var(--line);padding:2px 6px;border-radi
 </div>
 <a class="cta" href="demo.html">Открыть калькулятор</a>
 <a class="cta ghost" href="certificate.html">Посмотреть пример сертификата</a>
+<a class="cta ghost" href="https://t.me/Dinozavr210" target="_blank" rel="noopener noreferrer">Написать в Telegram</a>
+</section>
+
+<section class="section" id="audience">
+<h2>Кому это нужно</h2>
+<div class="grid">
+<div class="card"><h3>LLM-as-a-judge и guardrails</h3><p>Судья или фильтр принимает ответы; если проверяется формат, а не содержание, слово «проверено» становится ложным обещанием.</p></div>
+<div class="card"><h3>RAG и агенты</h3><p>Когда «проверено» значит только «источник найден», а содержание ответа не сверено, это ровно тот разрыв, который мы измеряем.</p></div>
+<div class="card"><h3>AI-интеграторы</h3><p>Вы сдаёте чат-бота заказчику и должны доказать, что проверка ответов работает, а не только заявлена.</p></div>
+<div class="card"><h3>RL-команды</h3><p>False accept в reward-модели — это reward за хак; мы проверяем reward до обучения.</p></div>
+</div>
 </section>
 
 <section class="section" id="how">
@@ -56,6 +67,15 @@ code{background:#0a0d14;border:1px solid var(--line);padding:2px 6px;border-radi
 </div>
 </section>
 
+<section class="section" id="trust">
+<h2>Кто мы и почему можно верить</h2>
+<div class="grid">
+<div class="card"><h3>Публичные кейсы</h3><p><a href="reports/math-verify.html">Math-Verify</a>, <a href="reports/gsm8k.html">GSM8K</a>, <a href="reports/math500.html">MATH-500</a> и <a href="reports/frida.html">FRIDA</a> — с числами, ограничениями и отчётами.</p></div>
+<div class="card"><h3>Публичный репозиторий</h3><p><a href="https://github.com/Ktredo/verifier-audit" target="_blank" rel="noopener noreferrer">github.com/Ktredo/verifier-audit</a> — сайт, отчёты и обновления.</p></div>
+<div class="card"><h3>Без вендора</h3><p>Независимый исследователь; независимые отчёты; без вендорской заинтересованности. Это аудит-отчёт, не ISO и не сертификация соответствия.</p></div>
+</div>
+</section>
+
 <section class="section" id="reports">
 <h2>Публичные отчёты</h2>
 <p><a href="reports/math-verify.html">Math-Verify: сертификат + качество</a> · <a href="reports/gsm8k.html">Math-Verify на GSM8K</a> · <a href="reports/math500.html">Math-Verify на MATH-500</a> · <a href="reports/frida.html">FRIDA-Decisions</a> · <a href="reports/leaderboard.html">Лидерборд</a> · <a href="reports/vulns.html">VA-реестр</a> · <a href="reports/reward-hacking.html">Reward hacking</a> · <a href="reports/stratified.html">Стратифицированный сертификат</a> · <a href="reports/impossibility.html">Теорема невозможности</a></p>
@@ -63,10 +83,20 @@ code{background:#0a0d14;border:1px solid var(--line);padding:2px 6px;border-radi
 
 <section class="section" id="pilot">
 <h2>Бесплатный пилот на неделю</h2>
-<div class="card"><p>Пришлите один леджер — четыре числа и, если есть, построчный файл. Неделя бесплатно: покрытие, precision, c*, независимость ошибок при вашем k, убитые мутанты, вакуумность и одностраничный сертификат, который говорит, что покрыто и что нет. Без новых evals, без доступа к модели, без переобучения.</p>
-<p>Связаться: <a href="https://github.com/Ktredo/verifier-audit/issues">issues публичного репозитория</a>.</p></div>
+<div class="card">
+<p>Пришлите один леджер — четыре числа и, если есть, построчный файл. Неделя бесплатно: покрытие, precision, c*, независимость ошибок при вашем k, убитые мутанты, вакуумность и одностраничный сертификат, который говорит, что покрыто и что нет. Без новых evals, без доступа к модели, без переобучения.</p>
+<p><b>Что прислать:</b></p>
+<ol>
+<li>сколько ответов всего (<code>issued</code>);</li>
+<li>у скольких был верификатор (<code>with_verifier</code>);</li>
+<li>у скольких проверено содержание (<code>content_checked</code>);</li>
+<li>сколько вердиктов неверны (<code>wrong</code>).</li>
+</ol>
+<p>Если есть построчный CSV/JSON: <code>task_id</code>, <code>verdict</code>, <code>content_checked</code>, <code>content_verdict</code>, <code>vote_wrong</code> (язык/предмет — если нужны разрезы). Без имён и без промптов на первом шаге.</p>
+<p>Связаться: <a href="https://t.me/Dinozavr210" target="_blank" rel="noopener noreferrer">@Dinozavr210 в Telegram</a> · <a href="request.html">сформировать заявку</a> · <a href="https://github.com/Ktredo/verifier-audit/issues">GitHub Issues</a> (публично, без ПД). После пилота — обсудим формат и следующие шаги.</p>
+</div>
 </section>
 
-<footer>Числа на главной — иллюстративный пример (не клиент); реальные публичные аудиты — в отчётах. Калькулятор работает локально в вашем браузере. Никаких заявлений вне класса сертификата. Это аудит-отчёт, а не сертификация ISO. Без аналитики, cookies и серверного кода. <a href="privacy.html">Политика конфиденциальности</a>.</footer>
+<footer>Числа на главной — иллюстративный пример (не клиент); реальные публичные аудиты — в отчётах. Калькулятор работает локально в вашем браузере. Никаких заявлений вне класса сертификата. Это аудит-отчёт, а не сертификация ISO. Без аналитики, cookies и серверного кода. Связь: <a href="https://t.me/Dinozavr210" target="_blank" rel="noopener noreferrer">Telegram</a> · <a href="privacy.html">Политика конфиденциальности</a>.</footer>
 </body>
 </html>
