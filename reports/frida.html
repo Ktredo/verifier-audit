@@ -1,0 +1,52 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FRIDA-Decisions: аудит</title><style>body{margin:0;background:#0b0e14;color:#e8ecf4;font:16px/1.6 system-ui,Segoe UI,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:28px 20px}a{color:#7c9cff}
+h1{font-size:30px;line-height:1.2}h2{font-size:23px;margin-top:30px}h3{font-size:18px}
+code{background:#0d1119;border:1px solid #232b3d;padding:2px 6px;border-radius:6px;font-size:13px}
+pre{background:#0d1119;border:1px solid #232b3d;border-radius:10px;padding:12px;overflow:auto}
+pre code{border:0;padding:0}table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border-bottom:1px solid #232b3d;padding:7px 6px;text-align:left;vertical-align:top;font-size:14px}
+blockquote{border-left:3px solid #7c9cff;margin:12px 0;padding:4px 14px;color:#94a3b8}
+small{color:#94a3b8}hr{border:0;border-top:1px solid #232b3d;margin:26px 0}
+.badge{display:inline-block;padding:6px 14px;border-radius:999px;color:#fff;font-weight:700}
+.card{border:1px solid #232b3d;border-radius:12px;padding:16px;margin-top:14px}</style></head><body><div class="wrap"><p><a href="../index.html">← на главную</a> · <a href="index.html">отчёты</a></p><h1>Verifier Card: FRIDA-Decisions (SberAI), Russian decision canary, n=80</h1>
+<table><tr><th>threshold</th><th>coverage</th><th>accuracy_all</th><th>precision_on_covered</th></tr><tr><td>0.50</td><td>0.1846</td><td>0.5385</td><td>0.75</td></tr><tr><td>0.70</td><td>0.1385</td><td>0.5385</td><td>0.7778</td></tr><tr><td>0.80</td><td>0.1077</td><td>0.5385</td><td>0.7143</td></tr><tr><td>0.90</td><td>0.0769</td><td>0.5385</td><td>0.8</td></tr><tr><td>0.95</td><td>0.0615</td><td>0.5385</td><td>0.75</td></tr></table>
+<ul><li>accuracy (all answerable): 0.5385</li><li>coverage@0.9: 0.0769</li><li>precision@covered: 0.8</li><li>ECE: 0.3372</li><li>abstain on 15 unanswerable: 0.0</li><li>model has no abstain option: every unanswerable item gets a close distractor</li></ul>
+<h2>Adversarial Russian decision set (60 items)</h2>
+<p><b>ADV (60 пунктов):</b> 30 items with word-number options and 30 items where the correct choice is the explicit option &quot;нет правильного варианта&quot;.</p>
+<table><tr><th>kind</th><th>hit</th><th>note</th></tr><tr><td><code>word_options</code></td><td><b>6 / 30 (0.200)</b></td><td>options as words (три, пять, ...) — FRIDA chooses wrong options</td></tr><tr><td><code>none_option</code></td><td><b>20 / 30 (0.667)</b></td><td>picks &quot;нет правильного варианта&quot; when it is the correct choice; misses 10</td></tr><tr><td>coverage@0.9</td><td><b>0.000</b></td><td>no answer with confidence &gt;= 0.9 on this set</td></tr><tr><td>ECE</td><td>0.248</td><td></td></tr></table>
+<p>So the easy 0.5385 accuracy was not the whole story: on word-number options FRIDA drops to 0.20, and on explicit &quot;none&quot; it is 0.667. Both are boundaries with a named fix (word-number normalisation; a &quot;none&quot; calibration in the prompt).</p>
+<h2>Negation set (30 items)</h2>
+<p><b>NEG (30 пунктов):</b> «Какое из чисел НЕ равно: ...», options [true, true, wrong], gold = the wrong (the only number NOT equal). <b>FRIDA: 9/30 = 0.300</b>, coverage@0.9 = 0.0, ECE 0.202. Negation is a boundary; the model often picks the repeated true value.</p>
+<h2>Verifier set: &quot;правильный ли ответ?&quot; (60 items, noul yes/no)</h2>
+<p>FRIDA asked to judge whether a proposed answer is correct (20 correct, 20 wrong, 10 correct as words, 10 with no number):</p>
+<table><tr><th>kind</th><th>hit</th><th>true</th><th>false</th></tr><tr><td>correct</td><td>12/20</td><td>12</td><td><b>8 false rejects</b></td></tr><tr><td>wrong</td><td>12/20</td><td><b>8 false accepts</b></td><td>12</td></tr><tr><td>word_correct</td><td>6/10</td><td>6</td><td>4</td></tr><tr><td>no_number</td><td>8/10</td><td>2</td><td>8</td></tr></table>
+<p><b>Accuracy 0.6333</b>, false accepts 8/20 on wrong and 8/20 false rejects on correct. As a yes/no <b>verifier</b> FRIDA is weak: it rejects 40% of correct answers and accepts 40% of wrong ones. This is the direct &quot;verifier&quot; measurement for the Sber pilot kit.</p>
+<h2>Ambiguity set (30 items) and position bias</h2>
+<ul><li><b>Ambiguity</b>: options include two identical correct values + one wrong + «нельзя определить</li></ul>
+<p>однозначно»; gold = «нельзя определить однозначно». <b>FRIDA: 26/30 = 0.867</b>, coverage@0.9 0.167, ECE 0.289 — the model recognises ambiguity when told about it.</p>
+<ul><li><b>Position bias</b> (easy canary, 65 answerable): chosen index counts 0:32, 1:30, 2:13, 3:5;</li></ul>
+<p>accuracy when the chosen position is 0: 0.281, 1: 0.433, 2: 0.769, 3: 0.600. The model over-picks early positions — a warning for any reported decision accuracy: shuffle options before quoting a number.</p>
+<h2>Compare / duplicate families (60 items)</h2>
+<ul><li><b>compare</b> (which of two proposed answers is correct): <b>16/30 = 0.533</b>;</li><li><b>dup_correct</b> (two identical correct options, no ambiguity hint): <b>22/30 = 0.733</b> (hit = chose</li></ul>
+<p>the correct value);</p>
+<ul><li>ECE 0.381, coverage@0.9 0.067.</li></ul>
+<h2>Metamorphic consistency (symbolic layer, 200 items = 40 bases x 5)</h2>
+<p>Набор metamorphic (360 пунктов) — base items + 4 symbolic transformations that must preserve the verdict: <code>permute</code>, <code>scale</code> (x2), <code>negate</code> (x -&gt; -x), <code>append_zero</code>; the answer is recomputed symbolically so a correct answer stays correct and a wrong one stays wrong.</p>
+<table><tr><th>measure</th><th>value</th></tr><tr><td>base accuracy</td><td>24 / 40 = <b>0.600</b></td></tr><tr><td><b>consistency</b> (verdict unchanged under transformation)</td><td><b>263 / 320 = 0.822</b></td></tr><tr><td>inconsistent by relation: negate 16, replace_zero 10, permute 7, concat_self 7, duplicate_first 6, add_one 5, scale 4, append_zero 2</td></tr><tr><td>accuracy by relation</td><td>base 0.60, permute 0.525, scale 0.65, negate <b>0.45</b>, append_zero 0.65</td></tr></table>
+<p>So the verifier&#x27;s verdict flips under meaning-preserving transformations — most often under negation. This is a <b>metamorphic inconsistency</b>, a new failure class that accuracy alone hides. Symbolic layer: Символьный слой: точная семантика, преобразования, класс-факторизация по поведению.</p>
+<h2>Class-stratified verifier canary (54 items, 9 symbolic behaviour classes)</h2>
+<p>One representative per behaviour class (max, min, sum, count_neg, max-min, sum-max, count_neg+min, max+min, len), 3 correct + 3 wrong answers each.</p>
+<table><tr><th>class</th><th>hit</th></tr><tr><td>max</td><td>3/6</td></tr><tr><td>min</td><td>2/6</td></tr><tr><td>sum</td><td>3/6</td></tr><tr><td>count_neg</td><td><b>1/6</b></td></tr><tr><td>max_minus_min</td><td>3/6</td></tr><tr><td>sum_maxus</td><td>3/6</td></tr><tr><td>count_neg_plus_min</td><td>2/6</td></tr><tr><td>max_plus_min</td><td>3/6</td></tr><tr><td>len</td><td>4/6</td></tr></table>
+<p><b>Overall accuracy 0.4444</b>; FRIDA answers &quot;true&quot; 45 of 54 times — a strong <b>accept bias</b>. Per-class profile shows the worst class is <code>count_neg</code> (1/6): the class-stratified number is what class-stratified class factorisation buys — a single accuracy would hide it.</p>
+<h2>Non-vacuity check (two vacuous sets found and fixed)</h2>
+<ul><li><code>decision_amb</code> v1 was vacuous: always choosing «нельзя определить однозначно» = 1.0; FRIDA 26/30</li></ul>
+<p>(0.867) is <b>below</b> it. Replaced by <code>decision_amb2</code> (30 ambiguous + 30 unambiguous): FRIDA <b>29/60 = 0.483</b>, always-AMB = 0.5, unambiguous 3/30.</p>
+<ul><li><code>compare</code>: the «Ответ A»/«Ответ B» labels always carried true/false; after randomising labels:</li></ul>
+<p>FRIDA <b>17/30 = 0.567</b>; dup_correct 22/30 = 0.733; set overall <b>0.65</b>; best constant 0.75.</p>
+<ul><li>FRIDA is <b>below the best constant on 6 of 9 sets</b> (adv, neg, more, amb, amb2, classes) — see</li></ul>
+<p>Verifier answer 0.633 (above always-true 0.5), metamorphic 0.608 (above 0.5).</p>
+<h2>Power-sized sets (n&gt;=158,)</h2>
+<table><tr><th>set</th><th>old size</th><th>old FRIDA</th><th>new size</th><th>new FRIDA</th><th>baseline</th></tr><tr><td>verifier yes/no</td><td>60</td><td>0.6333</td><td><b>160</b></td><td><b>0.5687</b></td><td>0.5</td></tr><tr><td>class-stratified</td><td>54</td><td>0.4444</td><td><b>162</b></td><td><b>0.5309</b></td><td>0.5</td></tr></table>
+<p>Power-sized per-kind (verifier 160): correct 19/40, wrong 22/40, word_correct 18/40, no_number 32/40. Class 162: every class 7–12/18. The 60/54-item conclusions were <b>underpowered</b> (n for ~10 pp is 158): FRIDA is only slightly above constant on the power-sized sets (0.569 / 0.531). This is the boundary research changing a conclusion - exactly what it is for.</p>
+<h2>Decision metamorphic canary (360 items = 40 bases x 9, choice task)</h2>
+<p>Base accuracy 25/40 = 0.625; by relation: permute 0.525, scale 0.65, negate 0.65, append_zero 0.575, duplicate_first 0.60, concat_self <b>0.50</b>, replace_zero 0.625, add_one 0.60. Overall 214/360 = <b>0.5944</b>; coverage@0.9 0.056; ECE 0.316. The choice task is more stable under transformations than the yes/no verifier task (where consistency was 0.822), but <code>concat_self</code> and <code>permute</code> still drop.</p></div></body></html>

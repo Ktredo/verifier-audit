@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verifier Audit — audit the verifier, not the model</title>
+<style>
+:root{--bg:#0b0e14;--card:#121724;--line:#232b3d;--text:#e8ecf4;--muted:#94a3b8;--acc:#7c9cff;--bad:#f87171;--ok:#34d399}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,Segoe UI,Arial,sans-serif}
+.nav{max-width:1040px;margin:0 auto;padding:18px 20px;display:flex;justify-content:space-between;align-items:center}
+.nav b{letter-spacing:.02em}.nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:14px}
+.hero{max-width:1040px;margin:0 auto;padding:48px 20px 20px}
+h1{font-size:42px;line-height:1.15;margin:0 0 14px}
+h1 em{color:var(--acc);font-style:normal}
+.lead{color:var(--muted);font-size:19px;max-width:760px}
+.num{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:34px 0}
+@media(max-width:800px){.num{grid-template-columns:1fr 1fr}h1{font-size:31px}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi b{display:block;font-size:30px}.kpi span{color:var(--muted);font-size:13px}
+.bad{color:var(--bad)}.ok{color:var(--ok)}
+.section{max-width:1040px;margin:0 auto;padding:24px 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{margin:0 0 8px}
+.cta{display:inline-block;margin:22px 10px 0 0;padding:11px 18px;border-radius:10px;background:var(--acc);color:#0b0e14;font-weight:700;text-decoration:none}
+.cta.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+footer{max-width:1040px;margin:0 auto;padding:30px 20px;color:var(--muted);font-size:13px}
+code{background:#0a0d14;border:1px solid var(--line);padding:2px 6px;border-radius:6px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="nav"><b>Verifier Audit</b>
+<div><a href="#how">How</a><a href="#canary">Canary</a><a href="demo.html">Demo</a><a href="reports/index.html">Reports</a><a href="#pilot">Pilot</a><a href="index.html">RU</a></div></div>
+
+<section class="hero">
+<h1>You audit the <em>model</em>.<br>Who audits the <em>verifier</em>?</h1>
+<p class="lead">"Answers are verified" is a measurement, not a feature. We read your ledger and tell you, with a number, whether the word is allowed — and exactly what is missing when it is not.</p>
+<p style="color:var(--muted);font-size:14px;margin:18px 0 0">Illustrative example (not a client): 1,000 answers - "a verifier exists" is not "content was checked". Details in the <a href="certificate.en.html" style="color:var(--acc)">example certificate</a>.</p>
+<div class="num">
+<div class="kpi" title="Answers that had any verifier attached (decision or content)"><b>950 / 1,000</b><span>answers had a verifier (95%)</span></div>
+<div class="kpi" title="The answer itself was checked for content, not just format"><b class="bad">300 / 1,000</b><span>had their content checked — <b>30%</b></span></div>
+<div class="kpi" title="Of 300 content-checked verdicts, 30 were wrong (r = 0.10)"><b class="bad">30 / 300</b><span>content verdicts were wrong</span></div>
+<div class="kpi" title="c* = (r_wilson - 0.05)/r_wilson, r_wilson = 0.1392; point estimate 0.5"><b class="ok">0.6407</b><span>content coverage needed to say 'verified'</span></div>
+</div>
+<a class="cta" href="demo.html">Try the calculator</a>
+<a class="cta ghost" href="certificate.html">See a real certificate</a>
+</section>
+
+<section class="section" id="how">
+<h2 id="how-anchor">Three layers we ship together</h2>
+<div class="grid">
+<div class="card"><h3>1 · Certificate with a boundary</h3><p>The word "verified" is licensed only when <code>coverage_content ≥ c* = (r̂ − 0.05) / r̂</code>, and only inside a declared class. Otherwise you get a <b>refusal certificate</b> that names the gap.</p></div>
+<div class="card"><h3>2 · Error independence</h3><p>k independent votes are not independent when errors are common: at ρ=0.25, k=3 gives <b>26.9%</b> false contradictions instead of 2.8%.</p></div>
+<div class="card"><h3>3 · Gate health</h3><p>Mutation score (66/137 in the case), vacuity (empty/constant/refusing arms), denominator reconciliation against your own ledger.</p></div>
+<div class="card" id="canary"><h3>+ The Canary</h3><p>200 answer/claim pairs with known truth status — correct, false content, false format, unverifiable. Score any verifier in one command and get the <b>format-only signature</b>.</p></div>
+</div>
+</section>
+
+<section class="section" id="reports">
+<h2>Public reports</h2>
+<p><a href="reports/math-verify.html">Math-Verify: certificate + quality</a> · <a href="reports/gsm8k.html">Math-Verify on GSM8K</a> · <a href="reports/math500.html">Math-Verify on MATH-500</a> · <a href="reports/frida.html">FRIDA-Decisions</a> · <a href="reports/leaderboard.html">Leaderboard</a> · <a href="reports/vulns.html">VA registry</a> · <a href="reports/reward-hacking.html">Reward hacking</a> · <a href="reports/stratified.html">Stratified</a> · <a href="reports/impossibility.html">Impossibility</a></p>
+</section>
+
+<section class="section" id="pilot">
+<h2>A free one-week pilot</h2>
+<div class="card"><p>Send one ledger — four counts and, if you have it, a row-level file. One week, free: coverage, precision, c*, independence at your k, mutant kills, vacuity, and a one-page certificate that says what it covers and what it does not. No new evals, no model access, no re-training.</p>
+<p>Contact: open an issue in the <a href="https://github.com/Ktredo/verifier-audit/issues">public repository</a>.</p></div>
+</section>
+
+<footer>Numbers on this page are an illustrative example (not a client); real public audits are in the reports. The calculator runs locally in your browser. No claim is made outside the certificate's class. This is an audit report, not an ISO certification. No analytics, no cookies, no server-side code.</footer>
+</body>
+</html>

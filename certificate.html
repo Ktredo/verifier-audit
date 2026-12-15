@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сертификат аудита верификатора</title>
+<style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;max-width:820px;margin:40px auto;padding:0 20px;color:#111}
+.badge{display:inline-block;padding:6px 14px;border-radius:999px;color:#fff;background:#b3261e;font-weight:700;letter-spacing:.04em}
+.card{border:1px solid #ddd;border-radius:12px;padding:22px;margin-top:18px}
+table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #eee;padding:6px 4px;vertical-align:top}
+code{font-size:.95em}.ref{color:#b3261e}small{color:#555}.lang a{color:#555;font-size:13px;margin-left:10px}
+@media print{body{margin:0}.badge{-webkit-print-color-adjust:exact}}
+</style></head>
+<body>
+<p class="lang"><a href="index.html">← на главную</a> <a href="certificate.en.html">EN</a></p>
+<div class="badge">ОТКАЗ</div>
+<h1>Сертификат аудита верификатора</h1>
+<p><b>Кейс:</b> иллюстративный пример (не клиент)<br><b>Выдан:</b> 2026-12-15T00:00:00+00:00</p>
+<div class="card">
+<h3>Что заявлено</h3>
+<p>проверка отсекает; доставленное множество не сертифицировано</p>
+<p class='ref'><b>Число отказа:</b> coverage_content 0.3000 &lt; требуется 0.6407 (разрыв 0.3407).</p>
+</div>
+<div class="card">
+<h3>Числа</h3>
+<table><tr><td>coverage</td><td><code>0.95</code></td></tr><tr><td>coverage_content</td><td><code>0.3</code></td></tr><tr><td>precision</td><td><code>0.9</code></td></tr><tr><td>r_hat</td><td><code>0.1</code></td></tr><tr><td>r_hat_wilson_upper</td><td><code>0.1391672783509656</code></td></tr><tr><td>c_star_wilson</td><td><code>0.6407201420300458</code></td></tr><tr><td>verified_claim_allowed</td><td><code>False</code></td></tr></table>
+</div>
+<div class="card">
+<h3>Граница</h3>
+<p><b>Класс:</b> объявленный класс (не указан)</p>
+<p>ответы, проверенные по содержанию верификатором внутри объявленного класса</p>
+<p><small>вне объявленного класса верификатор отказывает или не запускается: сертификат не покрывает эти ответы</small></p>
+</div>
+<div class="card">
+<h3>Воспроизвести</h3>
+<p>certificate_id: <code>aaa7caf98c9c05f21c5136523dc9c92874d0a599ed9389835de8b1283457c6c9</code></p>
+<p><small>Сертификат пересчитывается по переданным числам; id — sha256 канонических входов. Измерено только по переданным числам; проверенная выборка должна быть представительной для объявленного класса; сертификат ничего не говорит о модели</small></p>
+</div>
+</body></html>

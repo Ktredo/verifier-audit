@@ -1,0 +1,30 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Math-Verify на MATH-500</title><style>body{margin:0;background:#0b0e14;color:#e8ecf4;font:16px/1.6 system-ui,Segoe UI,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:28px 20px}a{color:#7c9cff}
+h1{font-size:30px;line-height:1.2}h2{font-size:23px;margin-top:30px}h3{font-size:18px}
+code{background:#0d1119;border:1px solid #232b3d;padding:2px 6px;border-radius:6px;font-size:13px}
+pre{background:#0d1119;border:1px solid #232b3d;border-radius:10px;padding:12px;overflow:auto}
+pre code{border:0;padding:0}table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border-bottom:1px solid #232b3d;padding:7px 6px;text-align:left;vertical-align:top;font-size:14px}
+blockquote{border-left:3px solid #7c9cff;margin:12px 0;padding:4px 14px;color:#94a3b8}
+small{color:#94a3b8}hr{border:0;border-top:1px solid #232b3d;margin:26px 0}
+.badge{display:inline-block;padding:6px 14px;border-radius:999px;color:#fff;font-weight:700}
+.card{border:1px solid #232b3d;border-radius:12px;padding:16px;margin-top:14px}</style></head><body><div class="wrap"><p><a href="../index.html">← на главную</a> · <a href="index.html">отчёты</a></p><h1>Реальная оценка Math-Verify на MATH-500 (LaTeX-ответы, 2026-12-15)</h1>
+<p><b>Данные:</b> публичный MATH-500 — <b>500</b> задач с эталонными LaTeX-ответами (подмножество MATH, 7 предметов). <b>Верификатор:</b> Math-Verify 0.9.0;</p>
+<h2>Дизайн</h2>
+<ul><li>кандидат 1: эталонный LaTeX-ответ (должен быть <b>accept</b>, если парсится);</li><li>кандидат 2: <code>(&lt;эталон&gt;) + 1</code> (должен быть <b>reject</b>).</li></ul>
+<h2>Результат</h2>
+<table><tr><th>мера</th><th>значение</th></tr><tr><td>задач</td><td>500</td></tr><tr><td>эталонный ответ распарсен</td><td><b>449 / 500 = 0.898</b></td></tr><tr><td>из распарсенных принято</td><td>449 / 449</td></tr><tr><td>кандидат +1 распарсен</td><td>500 / 500</td></tr><tr><td>из них отклонено</td><td>441 / 500</td></tr><tr><td><b>ложных принятий на +1</b></td><td><b>8 / 500 (1.6%)</b></td></tr><tr><td>coverage_content (наш леджер)</td><td>0.949</td></tr><tr><td>precision</td><td>0.9916</td></tr><tr><td>c*</td><td>0.0 → «verified» разрешено</td></tr></table>
+<p><b>Покрытие парсинга по предметам:</b> Algebra 112/124, Intermediate Algebra <b>80/97</b>, Precalculus <b>46/56</b>, Geometry 37/41, Counting&amp;Probability 37/38, Number Theory 62/62, Prealgebra 75/82.</p>
+<h2>Что это значит</h2>
+<ol><li><b>10.2% эталонных LaTeX-ответов MATH-500 не парсятся</b> — для нашего аудита это ровно «ответы</li></ol>
+<p>без проверки содержания» (verifier abstain); это реальная граница покрытия на сложных ответах (множества, интервалы, корни, полиномы, комплексные числа).</p>
+<ol><li><b>8 ложных принятий на +1</b> (1.6%) — примеры: <code>1,-2</code>, многочлены <code>x^5 - ... + x - 1</code>,</li></ol>
+<p><code>1 \pm \sqrt{19}</code>, <code>1+274i</code>, <code>1+2\sqrt{3}</code>, <code>8n^2 + 4n + 1</code> — выражения, где прибавление 1 не меняет вердикт. Часть из них может быть семантически неоднозначной (множества) — нужна ручная проверка.</p>
+<ol><li><b>Честно:</b> кандидаты — эталонные ответы, не ответы модели; «+1» — грубая порча выражения</li></ol>
+<p>(для множеств и \pm-форм ожидание может быть спорным). Это оценка парсинга/вердикта, а не точности модели на MATH.</p>
+<hr>
+<h1>Math-Verify на ответах Qwen2.5-1.5B-Instruct (MATH-500, 50 задач)</h1>
+<p><b>Модель:</b> Qwen2.5-1.5B-Instruct, greedy, <code>max_new_tokens=300</code>, промпт с «End with #### &lt;answer&gt;».</p>
+<table><tr><th>мера</th><th>значение</th></tr><tr><td>задач</td><td>50</td></tr><tr><td>ответов с <code>####</code></td><td><b>19 / 50</b></td></tr><tr><td>эталонный ответ распарсен</td><td>46 / 50</td></tr><tr><td>текст ответа модели распарсен</td><td>50 / 50</td></tr><tr><td>Math-Verify: accept</td><td><b>13 / 50</b></td></tr><tr><td>abstain</td><td>4 / 50 (эталон не распарсен)</td></tr><tr><td>модель права (по <code>####</code> и Math-Verify)</td><td>6 / 50</td></tr><tr><td>среди 19 с <code>####</code>: согласие вердикта с «прав/неправ»</td><td><b>15 / 19</b>, 3 ложных принятия, 1 ложное отклонение</td></tr></table>
+<p><b>Чтение:</b> ответы модели на MATH Math-Verify парсит все (50/50), но 4 эталона не парсит — abstain; на 19 ответах с явным финалом согласие 15/19 (3 FA, 1 FR). Это последняя клетка матрицы «реальные данные + реальные ответы модели» для LaTeX-задач.</p>
+<p><b>Оговорки:</b> мало (50), truth = Math-Verify на <code>####</code>-финале (частично круговая метка), эталоны и ответы — открытые данные; это не оценка точности модели, а поведение верификатора.</p></div></body></html>

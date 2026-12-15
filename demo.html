@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verifier Audit — проверьте верификатор, а не модель</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--line:#2a2f3a;--text:#e9ecf1;--muted:#98a2b3;--ok:#22c55e;--bad:#ef4444;--acc:#60a5fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif}
+header{padding:28px 20px 10px;max-width:1080px;margin:0 auto}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:17px;margin:0 0 10px}
+.sub{color:var(--muted);margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:20px;display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 3px}
+input[type=number],input[type=text]{width:100%;background:#0d0f14;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:15px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.badge{display:inline-block;padding:8px 16px;border-radius:999px;font-weight:800;letter-spacing:.03em;margin-bottom:8px}
+.ok{background:rgba(34,197,94,.15);color:var(--ok);border:1px solid rgba(34,197,94,.5)}
+.bad{background:rgba(239,68,68,.13);color:#fca5a5;border:1px solid rgba(239,68,68,.45)}
+.big{font-size:34px;font-weight:800;margin:4px 0}
+.muted{color:var(--muted)}
+table{border-collapse:collapse;width:100%;margin-top:8px}td{padding:6px 2px;border-bottom:1px solid var(--line);font-size:14px}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.k{color:var(--muted)}
+pre{background:#0b0d12;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;font-size:12px;max-height:280px}
+button{background:var(--acc);color:#08101f;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;margin:8px 6px 0 0}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+details{margin-top:10px}summary{cursor:pointer;color:var(--acc)}
+footer{max-width:1080px;margin:0 auto;padding:10px 20px 40px;color:var(--muted);font-size:13px}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+.lang a{color:var(--muted);text-decoration:none;font-size:13px;margin-left:10px}
+</style>
+</head>
+<body>
+<header>
+<h1><a href="index.html" style="color:inherit;text-decoration:none">Verifier Audit</a> <span class="lang"><a href="demo.en.html">EN</a></span></h1>
+<p class="sub">Проверяйте верификатор, а не модель. Знаете ли вы, у скольких ваших ответов проверили <b>содержание</b>, а не только формат?</p>
+</header>
+<div class="wrap">
+<section class="card">
+<h2>Ваши числа</h2>
+<div class="row">
+<div><label>всего ответов (issued)</label><input id="issued" type="number" value="1000"></div>
+<div><label>с верификатором</label><input id="wv" type="number" value="950"></div>
+<div><label>проверено по содержанию</label><input id="checked" type="number" value="300"></div>
+<div><label>из них неверных</label><input id="wrong" type="number" value="30"></div>
+<div><label>целевой допуск точности (0.05 = 95%)</label><input id="margin" type="number" step="0.01" value="0.05"></div>
+<div><label>голосов на ответ k (опционально)</label><input id="k" type="number" value="3"></div>
+</div>
+<details><summary>Независимость ошибок (опционально)</summary>
+<div class="row">
+<div><label>частота общих ошибок ρ</label><input id="rho" type="number" step="0.05" value="0.25"></div>
+<div><label>независимая ошибка p</label><input id="p" type="number" step="0.01" value="0.1"></div>
+</div>
+<p class="note">С вероятностью ρ все k голосов делят одну и ту же ошибку; иначе каждый ошибается с вероятностью p. Порог большинства = ceil((k+1)/2).</p>
+</details>
+<details><summary>Mutation score (опционально)</summary>
+<div class="row">
+<div><label>мутантов</label><input id="mutants" type="number" value="137"></div>
+<div><label>убито</label><input id="killed" type="number" value="66"></div>
+</div>
+</details>
+</section>
+<section class="card">
+<h2>Результат аудита</h2>
+<div id="badge" class="badge bad">ОТКАЗ</div>
+<div class="big" id="cc">0.3000</div>
+<div class="muted">покрытие содержания (доля всех ответов, у которых проверено содержание)</div>
+<table>
+<tr><td class="k">наличие верификатора</td><td id="cov">–</td></tr>
+<tr><td class="k">покрытие содержания</td><td id="cc2">–</td></tr>
+<tr><td class="k">precision на проверенных</td><td id="prec">–</td></tr>
+<tr><td class="k">частота ошибок r̂ (верх Уилсона)</td><td id="rhat">–</td></tr>
+<tr><td class="k">требуемое покрытие содержания c*</td><td id="cstar">–</td></tr>
+<tr><td class="k">ложное противоречие при общих ошибках</td><td id="err">–</td></tr>
+<tr><td class="k">доля убитых мутантов</td><td id="mut">–</td></tr>
+</table>
+<p class="note" id="wording"></p>
+<button id="copy">Скопировать JSON сертификата</button>
+<button class="ghost" id="print">Печать</button>
+<details open><summary>JSON сертификата</summary><pre id="json"></pre></details>
+</section>
+</div>
+<footer>
+Демо работает целиком в вашем браузере; ничего никуда не отправляется. Гейт — чистая арифметика: заявление «проверено» разрешено только при покрытии содержания ≥ c* = (r̂ − margin)/r̂, где r̂ берётся верхней границей Уилсона. Числа для примера: 1000 всего, 950 с верификатором, 300 проверено по содержанию, 30 неверны (30%); это иллюстрация, не клиент.
+</footer>
+<script>
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value) || 0;
+function wilsonUpper(k,n,z){ if(n<=0) return 0; const p=k/n, d=1+z*z/n; const c=(p+z*z/(2*n))/d; const h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d; return c+h; }
+function cstar(r,m){ return r<=0?0:Math.max(0,(r-m)/r); }
+function binomTail(k,p,need){ let s=0; for(let j=need;j<=k;j++){ s+=C(k,j)*Math.pow(p,j)*Math.pow(1-p,k-j);} return s; }
+function C(n,k){ let r=1; for(let i=1;i<=k;i++){ r=r*(n-k+i)/i; } return r; }
+function fmt(x,d=4){ return (x===null||isNaN(x))?'–':x.toFixed(d); }
+function fallbackCopy(text, btn){
+  const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+  const old=btn.textContent; btn.textContent='Скопировано'; setTimeout(()=>{btn.textContent=old;}, 1500);
+}
+function copyText(text, btn){
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(()=>{ const old=btn.textContent; btn.textContent='Скопировано'; setTimeout(()=>{btn.textContent=old;}, 1500); }).catch(()=>fallbackCopy(text, btn));
+  } else { fallbackCopy(text, btn); }
+}
+function run(){
+  const issued=num('issued'), wv=num('wv'), checked=num('checked'), wrong=num('wrong'), margin=num('margin');
+  const coverage=issued?wv/issued:0, cc=issued?checked/issued:0;
+  const prec=checked?(checked-wrong)/checked:null, rhat=checked?wrong/checked:null;
+  const rhatU=checked?wilsonUpper(wrong,checked,1.96):null;
+  const cs=rhatU!==null?cstar(rhatU,margin):null;
+  const allowed=cs!==null && cc>=cs;
+  $('cov').textContent=fmt(coverage); $('cc').textContent=fmt(cc); $('cc2').textContent=fmt(cc);
+  $('prec').textContent=fmt(prec); $('rhat').textContent=(rhat===null?'–':fmt(rhat)+' ('+fmt(rhatU)+')');
+  $('cstar').textContent=cs===null?'–':fmt(cs);
+  const k=num('k')||3, rho=num('rho'), p=num('p');
+  let err=null;
+  if(rho>0||p>0){ const need=Math.floor(k/2)+1; err=rho+(1-rho)*binomTail(k,p,need); }
+  $('err').textContent=err===null?'–':fmt(err);
+  const mutants=num('mutants'), killed=num('killed');
+  const mut=(mutants>0)?killed/mutants:null; $('mut').textContent=mut===null?'–':fmt(mut);
+  const badge=$('badge');
+  badge.className='badge '+(allowed?'ok':'bad'); badge.textContent=allowed?'РАЗРЕШЕНО':'ОТКАЗ';
+  $('wording').textContent=allowed
+    ?'Разрешённая формулировка: пара (ответ, верификатор) сертифицирована при этом покрытии содержания.'
+    :'Разрешённая формулировка: проверка отсекает; доставленное множество не сертифицировано. (coverage_content '+fmt(cc)+' < требуется '+fmt(cs)+')';
+  const cert={schema:'verifier-audit/certificate/v1',case:'браузерное демо',inputs:{issued,with_verifier:wv,checked,wrong,margin},
+    result:{coverage,coverage_content:cc,precision:prec,r_hat:rhat,r_hat_wilson_upper:rhatU,c_star_wilson:cs,verified_claim_allowed:allowed},
+    common_error:{k,rho,p,false_contradiction:err},mutation:{mutants,killed,kill_rate:mut},
+    claim: allowed?'ответы проверены внутри объявленного класса':'проверка отсекает; доставленное множество не сертифицировано'};
+  $('json').textContent=JSON.stringify(cert,null,2);
+}
+['issued','wv','checked','wrong','margin','k','rho','p','mutants','killed'].forEach(id=>$(id).addEventListener('input',run));
+$('copy').onclick=()=>copyText($('json').textContent, $('copy'));
+$('print').onclick=()=>window.print();
+run();
+</script>
+</body></html>

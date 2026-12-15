@@ -1,0 +1,26 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Стратифицированный сертификат и Holm</title><style>body{margin:0;background:#0b0e14;color:#e8ecf4;font:16px/1.6 system-ui,Segoe UI,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:28px 20px}a{color:#7c9cff}
+h1{font-size:30px;line-height:1.2}h2{font-size:23px;margin-top:30px}h3{font-size:18px}
+code{background:#0d1119;border:1px solid #232b3d;padding:2px 6px;border-radius:6px;font-size:13px}
+pre{background:#0d1119;border:1px solid #232b3d;border-radius:10px;padding:12px;overflow:auto}
+pre code{border:0;padding:0}table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border-bottom:1px solid #232b3d;padding:7px 6px;text-align:left;vertical-align:top;font-size:14px}
+blockquote{border-left:3px solid #7c9cff;margin:12px 0;padding:4px 14px;color:#94a3b8}
+small{color:#94a3b8}hr{border:0;border-top:1px solid #232b3d;margin:26px 0}
+.badge{display:inline-block;padding:6px 14px;border-radius:999px;color:#fff;font-weight:700}
+.card{border:1px solid #232b3d;border-radius:12px;padding:16px;margin-top:14px}</style></head><body><div class="wrap"><p><a href="../index.html">← на главную</a> · <a href="index.html">отчёты</a></p><h1>Стратифицированный сертификат и поправка Holm (2026-12-15)</h1>
+<h2>1. Глобальное среднее не должно прятать плохой класс</h2>
+<p><b>Как считается:</b> coverage и c* считаются по каждому классу отдельно. считает coverage/c* <b>по каждому классу</b> и общий; заявление разрешено, только если проходят <b>все</b> классы; иначе отказ с указанием худшего класса и разрыва.</p>
+<p><b>Демонстрация</b> (класс A: 1000/1000 проверено, 0 ошибок; класс B: 10 ответов, 1 проверен, 1 неверен):</p>
+<table><tr><th></th><th>issued</th><th>checked</th><th>wrong</th><th>coverage_content</th><th>c*</th><th>allowed</th></tr><tr><td>A</td><td>1000</td><td>1000</td><td>0</td><td>1.000</td><td>0</td><td>да</td></tr><tr><td>B</td><td>10</td><td>1</td><td>1</td><td>0.100</td><td>0.95</td><td><b>нет</b></td></tr><tr><td><b>общий</b></td><td>1010</td><td>1001</td><td>1</td><td>0.991</td><td>0</td><td>да</td></tr></table>
+<p>Глобальный сертификат говорит «да», стратифицированный — <b>«нет»</b> (худший класс B, разрыв 0.85). Именно так Math-Verify проходит по общему счёту и падает на <code>answered_other</code>/<code>unicode_minus</code>.</p>
+<h2>2. Holm: несколько семейств одновременно</h2>
+<p><b>Как считается:</b> односторонний биномиальный p-value на семейство и поправка Holm. Для каждого семейства: p-value одностороннего биномиального теста H0 «ошибка ≤ margin» против H1 «&gt; margin», затем поправка Holm на число семейств.</p>
+<p><b>На 53 семействах Math-Verify</b> (6 состязательных наборов, margin 0.05, α 0.05):</p>
+<ul><li>наивно p&lt;0.05 — <b>13</b> семейств;</li><li>после Holm — <b>те же 13</b> (лишних ложных срабатываний не было: p у провалов порядка 1e-5 и ниже, у</li></ul>
+<p>остальных — 0.6–1.0);</p>
+<ul><li>поправка ничего не отняла у настоящих провалов, но закрывает вопрос «а если проверять много</li></ul>
+<p>семейств?» — заявленный alpha контролируется по всему семейству тестов.</p>
+<h2>3. Тесты</h2>
+<h2>Границы</h2>
+<ul><li>в страте нужен достаточный n (иначе Wilson/CP широкие и класс не сертифицируется);</li><li>Holm консервативнее, чем отсутствие поправки — это цена контроля false positives;</li><li>стратифицированный сертификат — про покрытие; для качества те же принципы, но другие метки.</li></ul></div></body></html>

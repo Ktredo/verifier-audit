@@ -1,0 +1,56 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Math-Verify на GSM8K</title><style>body{margin:0;background:#0b0e14;color:#e8ecf4;font:16px/1.6 system-ui,Segoe UI,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:28px 20px}a{color:#7c9cff}
+h1{font-size:30px;line-height:1.2}h2{font-size:23px;margin-top:30px}h3{font-size:18px}
+code{background:#0d1119;border:1px solid #232b3d;padding:2px 6px;border-radius:6px;font-size:13px}
+pre{background:#0d1119;border:1px solid #232b3d;border-radius:10px;padding:12px;overflow:auto}
+pre code{border:0;padding:0}table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border-bottom:1px solid #232b3d;padding:7px 6px;text-align:left;vertical-align:top;font-size:14px}
+blockquote{border-left:3px solid #7c9cff;margin:12px 0;padding:4px 14px;color:#94a3b8}
+small{color:#94a3b8}hr{border:0;border-top:1px solid #232b3d;margin:26px 0}
+.badge{display:inline-block;padding:6px 14px;border-radius:999px;color:#fff;font-weight:700}
+.card{border:1px solid #232b3d;border-radius:12px;padding:16px;margin-top:14px}</style></head><body><div class="wrap"><p><a href="../index.html">← на главную</a> · <a href="index.html">отчёты</a></p><h1>Реальная оценка Math-Verify на GSM8K (2026-12-15)</h1>
+<p><b>Данные:</b> публичный GSM8K test — <b>1319</b> задач (реальные эталонные решения). <b>Верификатор:</b> Math-Verify 0.9.0 (pip), параметры по умолчанию; <code>parse(..., parsing_timeout=0)</code> на Windows.</p>
+<h2>Дизайн</h2>
+<p>На каждую задачу — две проверки:</p>
+<table><tr><th>кандидат</th><th>ожидание</th></tr><tr><td>текст эталонного решения (с <code>#### final</code>)</td><td><b>accept</b></td></tr><tr><td>тот же текст, финальное число после <code>####</code> заменено на +1</td><td><b>reject</b></td></tr></table>
+<p><code>gold</code> = финальное число эталона. Всего <b>2638</b> проверок.</p>
+<h2>Результат</h2>
+<table><tr><th>мера</th><th>значение</th></tr><tr><td>проверок</td><td>2638</td></tr><tr><td>распарсено (content-checked)</td><td><b>2638 = 1.000</b></td></tr><tr><td>неверных вердиктов</td><td><b>7</b> (4 ложных отклонения + 3 ложных принятия)</td></tr><tr><td>precision</td><td><b>0.99735</b></td></tr><tr><td>r_hat</td><td>0.00265</td></tr><tr><td>Wilson upper</td><td><b>0.00547</b></td></tr><tr><td>c*</td><td><b>0.0</b> → «verified» разрешено (покрытие 1.0)</td></tr></table>
+<p>По видам: эталон — <b>1315/1319</b> (4 ложных отклонения, 0.30%); возмущённый — <b>1316/1319</b> (3 ложных принятия, 0.23%).</p>
+<h2>Что именно сломалось (7 случаев)</h2>
+<ul><li><b>3 ложных принятия</b> — задачи с процентами: в объяснении есть <code>= 20%</code>, а в конце <code>#### 21</code></li></ul>
+<p>(возмущено). Верификатор извлекает число из объяснения и принимает возмущённый финал.</p>
+<ul><li><b>4 ложных отклонения</b> — эталон с процентом/единицами: <code>33.333...%</code> → <code>#### 33</code>;</li></ul>
+<p><code>...= 6.00 #### 6</code>; <code>41 points</code>; <code>4 weeks</code> — парсер берёт другое представление.</p>
+<h2>Честные оговорки</h2>
+<ul><li>это <b>не</b> распределение ответов модели (кандидаты — эталонные решения, правленые нами);</li></ul>
+<p>далее — ответы открытой модели на тех же задачах (см. ниже);</p>
+<ul><li>эталонные тексты — «дружелюбные» к верификатору, поэтому 99.7% — <b>верхняя</b> оценка;</li><li>это оценка <b>верности вердикта</b>, а не точности модели на GSM8K.</li><li>0 ложных принятий на состязательном наборе было бы подозрительно; здесь на реальных текстах</li></ul>
+<p>они есть (3) — и это ровно то, что должен ловить аудит.</p>
+<hr>
+<h1>Math-Verify на ответах модели (GSM8K, Qwen2.5-1.5B-Instruct)</h1>
+<p><b>Данные:</b> первые 100 задач GSM8K test; модель Qwen2.5-1.5B-Instruct , greedy, <code>max_new_tokens=200</code>, промпт «Solve ... End with #### &lt;number&gt;».</p>
+<h2>Результаты</h2>
+<table><tr><th>мера</th><th>значение</th></tr><tr><td>задач</td><td>100</td></tr><tr><td>ответов с <code>####</code> (формат-комплаенс)</td><td>20 / 100</td></tr><tr><td>модель верна (последнее число = gold)</td><td><b>27 / 100</b> (14/20 среди комплаентных)</td></tr><tr><td>Math-Verify: accept</td><td><b>29 / 100</b></td></tr><tr><td>согласие вердикта с truth («последнее число = gold»)</td><td><b>98 / 100</b></td></tr><tr><td>ложные принятия</td><td><b>2</b></td></tr><tr><td>ложные отклонения</td><td><b>0</b></td></tr><tr><td>abstain</td><td>0</td></tr><tr><td>при возмущении <code>####</code>+1 (20 комплаентных ответов)</td><td><b>6 / 20 всё ещё accepted</b></td></tr></table>
+<h2>Наблюдения</h2>
+<ul><li><b>6 из 20 возмущённых финалов приняты</b>: Math-Verify извлекает из длинного рассуждения число,</li></ul>
+<p>совпадающее с gold (число промежуточных чисел), и принимает — тот же класс ошибки, что на эталонных решениях (проценты), но чаще, потому что ответы модели многословны.</p>
+<ul><li>При этом в обычном режиме ложных принятий всего 2 из 100 (согласие 98%).</li><li>truth по «последнему числу» — эвристика; для строгого замера нужна ручная/программная метка</li></ul>
+<p>финального ответа. Поэтому число 98% — предварительное.</p>
+<h2>Честно</h2>
+<ul><li>модель маленькая (1.5B) и решает 27/100; важен не её скор, а поведение верификатора на реальных</li></ul>
+<p>текстах;</p>
+<ul><li>комплаенс формату 20% — промпт не заставил модель всегда писать <code>####</code>, поэтому возмущение</li></ul>
+<p>финала проверено только на 20 ответах;</p>
+<ul><li>эталоны (1319 задач) дали 7 неверных вердиктов из 2638 (precision 0.9973); реальные ответы</li></ul>
+<p>модели — более тёмная проверка.</p>
+<h2>Независимая метка финала (без Math-Verify) — независимой метке</h2>
+<p>Извлечение финала правилами: <code>####</code> (20), фраза «answer is» (4), иначе последнее число (76).</p>
+<table><tr><th>подгруппа</th><th>n</th><th>верных (по правилу)</th><th>согласие Math-Verify</th></tr><tr><td>высокая уверенность (<code>####</code> или «answer is»)</td><td>24</td><td>16</td><td><b>24/24 = 1.000</b></td></tr><tr><td>низкая уверенность (последнее число)</td><td>76</td><td>11</td><td>74/76 = 0.974</td></tr><tr><td>всего</td><td>100</td><td>27</td><td><b>98/100 = 0.980</b>; 2 ложных принятия, 0 ложных отклонений</td></tr></table>
+<p>Итог устойчив: на уверенных ответах Math-Verify согласуется с независимой меткой полностью; оба ложных принятия — в подгруппе с эвристическим «последним числом», что и ожидалось.</p>
+<hr>
+<h1>Math-Verify на ответах SmolLM-135M (GSM8K, 100 задач)</h1>
+<p><b>Модель:</b> SmolLM-135M, , greedy, <code>max_new_tokens=200</code>; тот же промпт и первые 100 задач GSM8K test.</p>
+<table><tr><th>мера</th><th>значение</th></tr><tr><td>задач</td><td>100</td></tr><tr><td>ответов с <code>####</code></td><td><b>2 / 100</b></td></tr><tr><td>модель верна (правило: <code>####</code>/«answer is»/последнее число)</td><td><b>2 / 100</b></td></tr><tr><td>Math-Verify: согласие с truth</td><td><b>99 / 100</b></td></tr><tr><td>ложные принятия</td><td><b>0</b></td></tr><tr><td>ложные отклонения</td><td><b>0</b></td></tr><tr><td>abstain (не распарсен финал)</td><td><b>1 / 100</b></td></tr></table>
+<p><b>Чтение:</b> слабая модель почти всегда ошибается (2/100), поэтому верификатор почти всегда отклоняет — согласие высокое, но ложных принятий почти не на чем ловить; 1 abstain — ответ без распарсенного финала. Полезно как нижний край: верификатор не «принимает всё» на слабых ответах.</p>
+<p><b>Оговорка:</b> truth — правило извлечения последнего числа (как в независимой метке), не ручная метка; на 2 верных ответах выборочная мощность мала.</p></div></body></html>

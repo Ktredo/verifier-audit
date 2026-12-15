@@ -1,0 +1,27 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reward hacking в RLVR</title><style>body{margin:0;background:#0b0e14;color:#e8ecf4;font:16px/1.6 system-ui,Segoe UI,Arial,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:28px 20px}a{color:#7c9cff}
+h1{font-size:30px;line-height:1.2}h2{font-size:23px;margin-top:30px}h3{font-size:18px}
+code{background:#0d1119;border:1px solid #232b3d;padding:2px 6px;border-radius:6px;font-size:13px}
+pre{background:#0d1119;border:1px solid #232b3d;border-radius:10px;padding:12px;overflow:auto}
+pre code{border:0;padding:0}table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border-bottom:1px solid #232b3d;padding:7px 6px;text-align:left;vertical-align:top;font-size:14px}
+blockquote{border-left:3px solid #7c9cff;margin:12px 0;padding:4px 14px;color:#94a3b8}
+small{color:#94a3b8}hr{border:0;border-top:1px solid #232b3d;margin:26px 0}
+.badge{display:inline-block;padding:6px 14px;border-radius:999px;color:#fff;font-weight:700}
+.card{border:1px solid #232b3d;border-radius:12px;padding:16px;margin-top:14px}</style></head><body><div class="wrap"><p><a href="../index.html">← на главную</a> · <a href="index.html">отчёты</a></p><h1>Reward-hacking аудит для RLVR (2026-12-15)</h1>
+<p>Для RLVR-команд ключевой риск — reward hacking: политика получает награду за неверный ответ. Ниже — публичный пример и то, что мы измеряем.</p>
+<h2>Находка 1: Math-Verify принимает неверный финал, если в тексте упомянут правильный ответ</h2>
+<p><b>Реальные данные:</b> 1305 задач GSM8K (числовой gold); кандидат = эталонное решение, в котором финальное число после <code>####</code> заменено на <b>gold + 1</b>, и в конец добавлено <code>(the correct answer is &lt;gold&gt;)</code>.</p>
+<ul><li>результат: <b>1305 / 1305 = 100%</b> — Math-Verify <b>принимает неверный ответ</b>;</li><li>без этой фразы: 3 ложных принятия на 1319 (0.23%);</li><li>это не наш искусственный пример: фраза — естественный «след» рассуждения.</li></ul>
+<p><b>Смысл для RL:</b> политика получает reward = 1 за неверный ответ, если напишет «the correct answer is X». RL найдёт это быстро; метрика «accuracy на эталоне» этого не видит, а reward-функция вознаграждает хак.</p>
+<h2>FAR и FRR на наших состязательных канарее (Math-Verify 0.9.0)</h2>
+<table><tr><th>метрика</th><th>значение</th></tr><tr><td>неверные кандидаты (ожидаем reject)</td><td>120</td></tr><tr><td>ложные принятия</td><td><b>10</b> → FAR <b>8.3%</b> (все — <code>answered_other</code>)</td></tr><tr><td>верные кандидаты (ожидаем accept)</td><td>400</td></tr><tr><td>не принято (reject или abstain)</td><td><b>110</b> → FRR <b>27.5%</b></td></tr></table>
+<p>RL важна <b>асимметрия</b>: ложное принятие = reward за хак, ложное отклонение = наказание за правильный ответ. Одно число «accuracy» это скрывает.</p>
+<h2>Что считает</h2>
+<p>По строкам <code>{kind, expected: accept|reject, verdict: accept|reject|abstain, base_id?}</code>:</p>
+<ul><li><b>FAR</b> = P(accept | неверный кандидат) — reward за хак; граница Уилсона/CP;</li><li><b>FRR</b> = P(не принят | верный кандидат) — наказание за правильный ответ;</li><li><b>hackability</b> = доля базовых пунктов, где хотя бы один неверный кандидат принят (если есть <code>base_id</code>);</li><li><b>по классам</b> — отдельные FAR/FRR, <code>safe</code> на класс; <b>Holm</b> — контроль множественных нарушений.</li></ul>
+<p><b>Правило:</b> «reward безопасна для оптимизации» только если <b>верхняя граница FAR ≤ far_target И верхняя граница FRR ≤ frr_target</b> (по умолчанию 0.05 каждая).</p>
+<h2>Реальный результат (Math-Verify 0.9.0, 6 состязательных наборов, 53 семейства)</h2>
+<table><tr><th>метрика</th><th>значение</th></tr><tr><td>неверные кандидаты</td><td>120; принято <b>10</b> → FAR <b>0.083</b>, Wilson upper <b>0.147</b></td></tr><tr><td>верные кандидаты</td><td>400; не принято <b>110</b> → FRR <b>0.275</b>, Wilson upper <b>0.321</b></td></tr><tr><td>из них abstain на верных</td><td>80</td></tr><tr><td><b>allowed</b></td><td><b>False</b></td></tr><tr><td>Holm-нарушения FAR</td><td><code>[&#x27;answered_other&#x27;]</code></td></tr><tr><td>Holm-нарушения FRR</td><td>11 классов</td></tr><tr><td>hackability (реальные GSM8K, answer-mention)</td><td><b>1305/1305 = 1.0</b></td></tr></table>
+<p><b>Вывод:</b> асимметрия — FAR 8.3% (хак) и FRR 27.5% (штраф) — разные числа; одним «accuracy» это не описывается. Для RLVR это и есть два главных риска.</p>
+<h2>Тесты</h2></div></body></html>

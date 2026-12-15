@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Заявка на аудит верификатора</title>
+<style>
+body{margin:0;background:#0b0e14;color:#e8ecf4;font:16px/1.55 system-ui,Segoe UI,Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:36px 20px}
+h1{font-size:28px;margin:0 0 8px}.lead{color:#94a3b8}
+.card{background:#121724;border:1px solid #232b3d;border-radius:14px;padding:20px;margin-top:18px}
+label{display:block;color:#94a3b8;font-size:13px;margin:10px 0 4px}
+input{width:100%;background:#0d0f14;color:#e8ecf4;border:1px solid #232b3d;border-radius:8px;padding:8px 10px;font-size:15px}
+textarea{width:100%;height:220px;background:#0d0f14;color:#e8ecf4;border:1px solid #232b3d;border-radius:10px;padding:10px;font-size:13px;margin-top:10px}
+button{background:#7c9cff;color:#0b0e14;border:0;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer;margin-top:10px}
+a{color:#7c9cff}
+</style></head>
+<body><div class="wrap">
+<h1>Аудит верификатора — заявка</h1>
+<p class="lead">Заполните четыре числа — страница подготовит текст заявки, который можно отправить нам (или вставить в форму/Habr/чат). Никакие данные никуда не уходят: всё считается и копируется в браузере.</p>
+<div class="card">
+<label>всего ответов (issued)</label><input id="issued" type="number" value="1000">
+<label>с верификатором (with_verifier)</label><input id="wv" type="number" value="950">
+<label>проверено по содержанию (content_checked)</label><input id="checked" type="number" value="300">
+<label>из них неверных (wrong)</label><input id="wrong" type="number" value="30">
+<button id="gen">Сформировать заявку</button>
+<textarea id="msg" placeholder="Нажмите «Сформировать заявку»"></textarea>
+<button id="copy">Скопировать текст</button>
+</div>
+<div class="card"><p><a href="index.html">← на главную</a> · <a href="demo.html">калькулятор</a> · <a href="certificate.html">пример сертификата</a></p></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+$('gen').onclick=()=>{
+  const i=+$('issued').value||0, w=+$('wv').value||0, c=+$('checked').value||0, x=+$('wrong').value||0;
+  $('msg').value=`Здравствуйте! Хочу бесплатный пилот «Verifier Audit» (аудит верификатора, не модели).\n\nНаши числа: всего ответов ${i}; с верификатором ${w}; проверено по содержанию ${c}; из них неверных ${x}.\nПохоже, покрытие содержания — ${(i?c/i:0).toFixed(4)}, а частота ошибок на проверенных — ${(c?x/c:0).toFixed(4)}.\n\nГотовы предоставить строки task_id, prompt, answer, verdict, content_checked, content_verdict (и k голосов, если есть). Работаем с российским исполнителем, оплата в рублях.\n\nКуда прислать леджер или с кем можно обсудить 15 минут?`;
+};
+function fallbackCopy(text, btn){
+  const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+  const old=btn.textContent; btn.textContent='Скопировано'; setTimeout(()=>{btn.textContent=old;}, 1500);
+}
+$('copy').onclick=()=>{
+  const btn=$('copy'), text=$('msg').value;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(()=>{ const old=btn.textContent; btn.textContent='Скопировано'; setTimeout(()=>{btn.textContent=old;}, 1500); }).catch(()=>fallbackCopy(text, btn));
+  } else { fallbackCopy(text, btn); }
+};
+</script></body></html>
